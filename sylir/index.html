@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>حاسبة الليرة السورية</title>
+<style>
+body { font-family: Arial; background-color: #f2f2f2; margin:0; height:100vh; position:relative; display:flex; justify-content:center; align-items:flex-start; padding-top:60px; transition: background 0.5s, color 0.5s;}
+body::before { content: ""; position:absolute; top:0; left:0; width:100%; height:100%; background-image: url("assets/flag-bg.png"); background-repeat:no-repeat; background-position:center; background-size:70%; opacity:0.08; z-index:0;}
+#dollar-bar {position: fixed; top:0; left:0; width:100%; background-color:#2e7d32; color:white; font-size:16px; text-align:center; padding:10px 0; z-index:9999; box-shadow:0 2px 5px rgba(0,0,0,0.2);}
+.box {position: relative; z-index:1; background:white; padding:25px; border-radius:15px; width:320px; text-align:center; box-shadow:0 0 10px #ccc;}
+h2 {color: #2e7d32;}
+input {width:90%; padding:12px; font-size:18px; margin-top:10px; border-radius:8px; border:1px solid #ccc;}
+button {margin-top:15px; padding:12px; width:100%; font-size:18px; background:#2e7d32; color:white; border:none; border-radius:10px; cursor:pointer;}
+button:hover {background:#1b4d20;}
+#result {margin-top:20px; font-size:22px; font-weight:bold;}
+#copy-btn {margin-top:10px; padding:8px 15px; font-size:16px; background:#555; color:white; border:none; border-radius:8px; cursor:pointer;}
+#copy-btn:hover {background:#333;}
+.examples {font-size:14px; color:#555; margin-top:15px; text-align:left;}
+.examples h4 {margin-bottom:5px; color:#2e7d32;}
+.examples p {margin:2px 0;}
+.examples small {color:#777;}
+body.night {background-color:#121212; color:#ddd;}
+body.night .box {background:#1e1e1e; box-shadow:0 0 10px #000;}
+body.night h2 {color:#76c893;}
+body.night .examples h4 {color:#76c893;}
+</style>
+</head>
+<body>
+<div id="dollar-bar">💵 جاري تحميل سعر الدولار...</div>
+<div class="box">
+<h2>حاسبة الليرة السورية الجديدة </h2>
+<input type="number" id="price" placeholder="أدخل السعر قبل حذف صفرين">
+<button onclick="convert()">احسب</button>
+<button id="copy-btn" onclick="copyResult()">نسخ النتيجة</button>
+<div id="result"></div>
+<div class="examples">
+<h4>أمثلة أسعار:</h4>
+<p>🥖 الخبز: 2,000 ⟶ 20 ل.س</p>
+<p>🛒 كيلو سكر: 15,000 ⟶ 150 ل.س</p>
+<p>☕ متة: 30,000 ⟶ 300 ل.س</p>
+<small>* الأمثلة للتوضيح فقط</small>
+</div>
+</div>
+<script>
+function convert() { let price=document.getElementById("price").value; if(price==="") return; let newPrice=price/100; document.getElementById("result").innerText="السعر الجديد: "+newPrice+" ل.س";}
+function copyResult() { let text=document.getElementById("result").innerText; if(text==="") return; navigator.clipboard.writeText(text).then(()=>{alert("تم نسخ النتيجة!");});}
+function checkNight() { let hour=new Date().getHours(); if(hour>=18 || hour<6) document.body.classList.add("night");} checkNight();
+async function updateDollar() { try { let response = await fetch("https://api.exchangerate.host/latest?base=USD&symbols=SYP"); let data = await response.json(); let rate=data.rates.SYP; document.getElementById("dollar-bar").innerText="💵 سعر الدولار اليوم: "+Math.round(rate)+" ل.س (تقريبي)"; } catch(err) { document.getElementById("dollar-bar").innerText="💵 سعر الدولار: لا يوجد اتصال بالإنترنت"; } }
+updateDollar(); setInterval(updateDollar, 600000);
+</script>
+</body>
+</html>
